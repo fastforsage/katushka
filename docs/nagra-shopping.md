@@ -3,10 +3,10 @@
 Метка `[ ]` — заказать, `[x]` — заказал, `[~]` — в пути, `[✓]` — получил.
 
 ## Электроника
-- [ ] NEMA17 17HS4401, вал 5 мм, кабель ×1 — [Ozon](https://ozon.by/category/shagovyy-dvigatel-nema17-17hs4401/)
+- [x] NEMA17 17HS4401, вал 5 мм, кабель ×1 — артикул 4398161052 — [Ozon](https://ozon.by/category/shagovyy-dvigatel-nema17-17hs4401/)
 - [ ] Драйвер TMC2209 (StepStick) ×1 — [Ozon](https://www.ozon.ru/category/tmc2209/)
 - [ ] Конденсатор электролитич. 100 мкФ, ≥35 В ×2 — [Ozon](https://www.ozon.ru/category/kondensatory-100-mkf/)
-- [ ] Серва MG90S (металлич. шестерни) ×1 — [Ozon](https://www.ozon.ru/category/mg90s-servoprivod/)
+- [x] Серва MG90S (металлич. шестерни) ×1 — [Ozon](https://www.ozon.ru/category/mg90s-servoprivod/)
 - [ ] Блок питания 12 В 3 А, штекер 5,5×2,1 ×1 — [Ozon](https://www.ozon.ru/category/blok-pitaniya-12-volt-3-ampera/)
 - [ ] Переходник гнездо 5,5×2,1 → клеммы ×1 — [Ozon](https://www.ozon.ru/category/perekhodniki-5-5-2-1/)
 - [ ] Преобразователь 12→5 В, 3 А ×1 — [Ozon](https://www.ozon.ru/category/preobrazovateli-12-5-v/)
@@ -16,7 +16,7 @@
 - [ ] SS-5GL (запасной датчик прутка) ×1 — [Ozon](https://www.ozon.ru/category/ss-5gl/)
 
 ## Механика
-- [ ] Подшипник 608ZZ ×6 — [Ozon](https://www.ozon.ru/product/podshipnik-608-zz-8-22-7-mm-rossiya-1622848647/)
+- [x] Подшипник 608ZZ ×6 — [Ozon](https://www.ozon.ru/product/podshipnik-608-zz-8-22-7-mm-rossiya-1622848647/)
 - [ ] Болт M8×60, шестигранн. ×4 — [avtoall.ru](https://www.avtoall.ru/bolt_m8h1_25h60_shestigrannyiy_ocinkovannyiy_nepolnaya_rezba_kl_prochn__8_8-074866/)
 - [ ] Гайка M8 ×8 — [Ozon](https://www.ozon.ru/category/gayki-m8/)
 - [ ] Трубка PTFE 4×2, 1 м ×1 — [Ozon](https://www.ozon.ru/product/ftoroplastovaya-teflonovaya-trubka-ptfe-4h2-mm-1-m-933031968/)
