@@ -4,8 +4,8 @@
 
 ## Электроника
 - [x] NEMA17 17HS4401, вал 5 мм, кабель ×1 — артикул 4398161052 — [Ozon](https://ozon.by/category/shagovyy-dvigatel-nema17-17hs4401/)
-- [ ] Драйвер TMC2209 (StepStick) ×1 — [Ozon](https://www.ozon.ru/category/tmc2209/)
-- [ ] Конденсатор электролитич. 100 мкФ, ≥35 В ×2 — [Ozon](https://www.ozon.ru/category/kondensatory-100-mkf/)
+- [x] Драйвер TMC2209 (StepStick) ×1 — [Ozon](https://www.ozon.ru/category/tmc2209/)
+- [x] Конденсатор электролитич. 100 мкФ, ≥35 В ×2 — Aishi RS 100uF 35V, 5 шт — [Ozon](https://www.ozon.ru/category/kondensatory-100-mkf/)
 - [x] Серва MG90S (металлич. шестерни) ×1 — [Ozon](https://www.ozon.ru/category/mg90s-servoprivod/)
 - [ ] Блок питания 12 В 3 А, штекер 5,5×2,1 ×1 — [Ozon](https://www.ozon.ru/category/blok-pitaniya-12-volt-3-ampera/)
 - [ ] Переходник гнездо 5,5×2,1 → клеммы ×1 — [Ozon](https://www.ozon.ru/category/perekhodniki-5-5-2-1/)
