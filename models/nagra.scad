@@ -1,0 +1,163 @@
+// Редизайн «Nagra» — винтажная студийная дека. Скетч (эскиз).
+// z = 0 — низ шасси. Приёмная катушка ось (0,0), источник (330,0).
+// Плоский корпус-плита: 520 x 245 x 52 мм, катушки Ø200 поверх деки,
+// выступают за задний край на ~20 мм. Пульт — наклонная панель под 30° спереди.
+
+part = "assembly"; // [assembly]
+show = "all";      // all | chassis | deck | hubs | panel | spools
+
+$fn = 72;
+e = 0.01;
+
+// --- Габариты ---
+X0 = -110; L = 520; D = 245; H = 52;
+axis_y = 42.5;                                // ось катушки: задний край +20 мм
+spool_d = 200;
+table_d = 130;
+well_d = 204;
+hub_d = 58;
+hub_hole = 8.3;
+src_x = 330;
+
+// --- Конструкция (z) ---
+base_t = 6;
+deck_t = H - base_t;          // 46 мм
+well_depth = 12;
+well_z = base_t + deck_t - well_depth;   // низ колодца = 40
+
+// Передняя наклонная панель: фронт (y=-D/2) низкий (z=20), задний (y=-78) — 52
+panel_bot_y = -D/2;
+panel_top_y = -78;
+panel_w = 230;
+
+// --- Диски и катушки ---
+table_h = 6;
+spool_h = 62;
+spool_z = H;
+
+// --- NAB-хаб ---
+hub_h = 10;
+knurl_d = 64;
+knurl_d_inner = 54;
+
+// --- Тракт нити ---
+posts_x = [110, 260];
+post_y = 42.5;
+
+// ==========================================================
+// --- Нижняя плита + передняя скошенная панель ---
+module chassis() {
+  color("#1c1c22") union() {
+    translate([X0, -D/2, 0]) cube([L, D, base_t]);
+    // передний клин: z 6..20 на фронте, z 6..H на заднем крае панели
+    hull() {
+      translate([X0, panel_bot_y, base_t]) cube([L, 2, 14]);
+      translate([X0, panel_top_y, base_t + 14]) cube([L, 2, H - base_t - 14]);
+    }
+  }
+}
+
+// --- Верхняя дека с колодцами ---
+module deck() {
+  color("#c9cacd") difference() {
+    union() {
+      // нижняя часть деки, на всю глубину
+      translate([X0, -D/2, base_t]) cube([L, D, 20 - base_t]);
+      // верхняя часть деки — только позади наклонной панели
+      translate([X0, panel_top_y, 20]) cube([L, D/2 - panel_top_y, H - 20]);
+      // декоративные молдинги по стыкам
+      for (x = [X0 + L/3, X0 + 2*L/3])
+        translate([x - 2, panel_top_y, 22]) cube([4, D/2 - panel_top_y, H - 30]);
+    }
+    // колодцы под катушки
+    for (x = [0, src_x])
+      translate([x, axis_y, base_t]) cylinder(d = well_d, h = well_depth + 1);
+    // тракт нити
+    translate([X0 + 60, post_y - 8, base_t]) cube([L - 120, 16, H - base_t]);
+    for (x = posts_x) translate([x, post_y, base_t]) cylinder(d = 26, h = H - base_t);
+  }
+}
+
+// --- Панель (наклонная, как декоративная вставка) ---
+module panel() {
+  color("#15151a") translate([X0 + L/2 - panel_w/2, 0, 0]) {
+    hull() {
+      translate([0, panel_bot_y - 0.2, 17.5]) cube([panel_w, 4, 3]);
+      translate([0, panel_top_y, H - 4]) cube([panel_w, 4, 4]);
+    }
+  }
+}
+
+// --- NAB-хаб ---
+module hub() {
+  color("#22222a") difference() {
+    union() {
+      for (a = [0:10:350]) rotate([0, 0, a]) translate([knurl_d/2 - 3, 0, 0]) cylinder(d = 5.5, h = hub_h);
+      cylinder(d = knurl_d_inner, h = hub_h);
+      for (a = [0, 120, 240]) rotate([0, 0, a]) translate([hub_d/2 - 8, 0, 0]) cube([14, 9, hub_h - 2]);
+      translate([0, 0, hub_h]) cylinder(d1 = hub_d, d2 = hub_d - 8, h = 4);
+    }
+    translate([0, 0, -e]) cylinder(d = hub_hole, h = hub_h + 6);
+  }
+}
+
+// --- Диск turntable ---
+module turntable() {
+  color("#8f9096") difference() {
+    union() {
+      cylinder(d = table_d, h = table_h);
+      translate([0, 0, table_h]) cylinder(d = 52, h = 8);
+    }
+    translate([0, 0, -e]) cylinder(d = 8.3, h = table_h + 12);
+  }
+}
+
+// --- Катушка ---
+module spool() {
+  color("#e6e3dc") difference() {
+    union() {
+      for (z = [0, spool_h - 4]) translate([0, 0, z]) cylinder(d = spool_d, h = 4);
+      cylinder(d = 95, h = spool_h);
+      translate([0, 0, spool_h - 6]) cylinder(d = 95, h = 6);
+    }
+    translate([0, 0, -1]) cylinder(d = 52.5, h = spool_h + 1.5);
+  }
+}
+
+// --- Боковые щёчки ---
+module cheek() {
+  color("#6b4a2e") translate([0, -D/2, 0]) cube([10, D, H + 12]);
+}
+
+// --- Стойка-натяжитель ---
+module post(x) {
+  color("#c9cacd") difference() {
+    union() {
+      translate([x - 8, post_y - 8, H - 2]) cube([16, 16, 16]);
+      translate([x - 5, post_y - 5, H + 14]) cube([10, 10, 8]);
+      translate([x - 5, post_y - 9, H + 22]) cube([10, 2, 2.5]);
+    }
+    translate([x, post_y, H + 2]) cylinder(d = 2.5, h = 22);
+  }
+}
+
+// ==========================================================
+module all_chassis() {
+  chassis();
+  deck();
+  if (show == "all" || show == "hubs") for (x = [0, src_x]) translate([x, axis_y, spool_z + spool_h - 4]) hub();
+  if (show == "all" || show == "spools") for (x = [0, src_x]) {
+    translate([x, axis_y, well_z]) turntable();
+    translate([x, axis_y, spool_z]) spool();
+  }
+  if (show == "all" || show == "panel") {
+    panel();
+    for (x = posts_x) post(x);
+  }
+  if (show == "all") {
+    translate([X0 + 1, 0, 0]) cheek();
+    translate([X0 + L - 11, 0, 0]) cheek();
+  }
+}
+
+if (part == "assembly") all_chassis();
