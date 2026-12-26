@@ -17,14 +17,15 @@ using std::asin;
 int analogRead(int);
 #define F_CPU 16000000UL
 #define _BV(x) (1 << (x))
-#define WGM12 3
-#define CS11 1
-#define OCIE1A 1
+#define WGM21 1
+#define WGM22 2
+#define CS21 1
+#define OCIE2B 1
 #define ISR(v) void v()
 #define min(a, b) ((a) < (b) ? (a) : (b))
 #define max(a, b) ((a) > (b) ? (a) : (b))
 #define constrain(x, a, b) ((x) < (a) ? (a) : (x) > (b) ? (b) : (x))
-static int TCCR1A, TCCR1B, OCR1A, TIMSK1;
+static int TCCR2A, TCCR2B, OCR2B, TIMSK2;
 void pinMode(int, int);
 void digitalWrite(int, int);
 int digitalRead(int);

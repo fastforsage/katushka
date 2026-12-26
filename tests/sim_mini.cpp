@@ -9,8 +9,8 @@ static int pins[64];
 static bool inIsr = false;
 static bool filament = true, swDown = false;
 static int joyX = 512, joyY = 512;
-void TIMER1_COMPA_vect();
-static void tick() { ticks++; inIsr = true; TIMER1_COMPA_vect(); inIsr = false; }
+void TIMER2_COMPB_vect();
+static void tick() { ticks++; inIsr = true; TIMER2_COMPB_vect(); inIsr = false; }
 void mockTick() { tick(); }
 uint32_t millis() {
   if (!inIsr) tick();  // время идёт, пока основной код ждёт
