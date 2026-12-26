@@ -143,9 +143,11 @@ def main():
                               ["DIR", "STEP", "CLK", "PDN_UART", "UART", "MS2", "MS1", "EN"],
                               ["GND", "VDD", "1B", "1A", "2A", "2B", "GND", "VM"],
                               w=30.0, nc=("CLK", "PDN_UART", "UART")))
+    # LCD 2004A: порядок выводов = физический HD44780 (16 пинов, гребёнка в ряд)
     lib_blocks.append(add_sym("CONN_LCD2004",
-                              ["RS", "E", "D4", "D5", "D6", "D7", "RW", "V0", "BLA", "BLK", "VDD"],
-                              (), w=24.0))
+                              ["VSS", "VDD", "VEE", "RS", "RW", "E"] +
+                              [f"D{i}" for i in range(8)] + ["BLA", "BLK"],
+                              (), w=24.0, nc=("D0", "D1", "D2", "D3")))
     lib_blocks.append(add_sym("CONN_KEYPAD",
                               ["ROW0", "ROW1", "ROW2", "ROW3", "COL0", "COL1", "COL2", "COL3"],
                               (), w=24.0))
@@ -169,7 +171,7 @@ def main():
     # --- расстановка ----------------------------------------------------------
     place("U1", "MEGA2560R3", 105, 105)
     place("J4", "CONN_TMC2209", 185, 45)
-    place("J6", "CONN_LCD2004", 185, 85)
+    place("J6", "CONN_LCD2004", 185, 70)
     place("J7", "CONN_KEYPAD", 185, 118)
     place("J8", "CONN_JOY", 185, 143)
     place("J9", "CONN_SENSOR", 185, 158)
@@ -198,7 +200,7 @@ def main():
     net("12V", ("D1", "K"), ("J2", "VINP"),
         ("C1", "1"), ("C2", "1"), ("J4", "VM"), ("C3", "1"), ("J11", "COM"))
     net("GND", ("J1", "VINM"), ("C1", "2"), ("C2", "2"), ("J2", "VINM"), ("J2", "VOUTM"),
-        ("J4", "GND"), ("J4", "GND_2"), ("J6", "BLK"), ("J6", "RW"),
+        ("J4", "GND"), ("J4", "GND_2"), ("J6", "VSS"), ("J6", "BLK"), ("J6", "RW"),
         ("J8", "GND"), ("J9", "GND"), ("J10", "GND"), ("J12", "GND"),
         ("J13", "LO"), ("U1", "GND"), ("U1", "GND_2"),
         ("C3", "2"), ("C4", "2"), ("JP2", "3"), ("JP3", "3"))
@@ -213,7 +215,7 @@ def main():
     net("D25", ("U1", "D25"), ("J6", "D5"))
     net("D26", ("U1", "D26"), ("J6", "D6"))
     net("D27", ("U1", "D27"), ("J6", "D7"))
-    net("V0", ("J6", "V0"), ("J13", "WIP"))
+    net("V0", ("J6", "VEE"), ("J13", "WIP"))
     net("BLA", ("J6", "BLA"), ("R1", "2"))
     # клавиатура
     for i in range(4):
