@@ -2,7 +2,7 @@
 		(version 20230121)
 		(generator "eeschema")
 		(generator_version "8.0")
-		(uuid "90bb1ef0-3a3b-499d-87be-61f58ae93c1b")
+		(uuid "d65168de-9b1a-5ea6-87af-b268350614e2")
 		(paper "A4")
 		(title_block
 			(title "Nagra — шил драйверов и интерфейсов для Arduino Mega 2560 R3")
@@ -1162,7 +1162,7 @@
 		(symbol
 			(lib_id "nagra-shield:MEGA2560R3")
 			(at 105.41 105.41 0)
-			(uuid "d03135a2-8bff-4d45-a04a-6eb65924c500")
+			(uuid "64996b95-4d77-5646-92d7-54b3777093d9")
 			(unit 1)
 			(property "Reference" "U1" (at 105.41 101.41 0)
 				(effects (font (size 1.27 1.27)))
@@ -1174,7 +1174,7 @@
 		(symbol
 			(lib_id "nagra-shield:CONN_TMC2209")
 			(at 185.42000000000002 44.45 0)
-			(uuid "e184aa29-66f3-47f7-b89e-1fa1a9879c32")
+			(uuid "ff2ff954-21f1-589d-966d-dff7674298f7")
 			(unit 1)
 			(property "Reference" "J4" (at 185.42000000000002 40.45 0)
 				(effects (font (size 1.27 1.27)))
@@ -1186,7 +1186,7 @@
 		(symbol
 			(lib_id "nagra-shield:CONN_LCD2004")
 			(at 185.42000000000002 85.09 0)
-			(uuid "dcdc94a5-1223-4f90-a604-ccf63a48813e")
+			(uuid "e583a9f6-ba31-51ea-88f7-0d86949c93b3")
 			(unit 1)
 			(property "Reference" "J6" (at 185.42000000000002 81.09 0)
 				(effects (font (size 1.27 1.27)))
@@ -1198,7 +1198,7 @@
 		(symbol
 			(lib_id "nagra-shield:CONN_KEYPAD")
 			(at 185.42000000000002 118.11 0)
-			(uuid "c8748cbc-e152-4ad4-837b-97c28be9291d")
+			(uuid "510f6210-990b-58a6-b261-22d2f89540f7")
 			(unit 1)
 			(property "Reference" "J7" (at 185.42000000000002 114.11 0)
 				(effects (font (size 1.27 1.27)))
@@ -1210,7 +1210,7 @@
 		(symbol
 			(lib_id "nagra-shield:CONN_JOY")
 			(at 185.42000000000002 143.51 0)
-			(uuid "b33db05f-bb40-439e-a86b-10875bfa825f")
+			(uuid "648eaede-1c5b-5cc5-b2ec-672a28d15be5")
 			(unit 1)
 			(property "Reference" "J8" (at 185.42000000000002 139.51 0)
 				(effects (font (size 1.27 1.27)))
@@ -1222,7 +1222,7 @@
 		(symbol
 			(lib_id "nagra-shield:CONN_SENSOR")
 			(at 185.42000000000002 157.48 0)
-			(uuid "3cd33c81-7e68-492d-9ae5-b1afd1b7c4e3")
+			(uuid "ac18f1d1-d8db-5104-914f-ee15b1f02c0c")
 			(unit 1)
 			(property "Reference" "J9" (at 185.42000000000002 153.48 0)
 				(effects (font (size 1.27 1.27)))
@@ -1234,7 +1234,7 @@
 		(symbol
 			(lib_id "nagra-shield:CONN_BUZZ")
 			(at 185.42000000000002 170.18 0)
-			(uuid "bb46e982-6ba0-42b4-b0c8-06993f126cfa")
+			(uuid "1f617368-1a76-5d3a-b581-c5e8a2b9959d")
 			(unit 1)
 			(property "Reference" "J10" (at 185.42000000000002 166.18 0)
 				(effects (font (size 1.27 1.27)))
@@ -1246,7 +1246,7 @@
 		(symbol
 			(lib_id "nagra-shield:CONN_RGB")
 			(at 185.42000000000002 180.34 0)
-			(uuid "e6adf9a2-c328-49f5-b8ac-d637897c4ebd")
+			(uuid "77e57d33-6fef-53f4-8838-faf712dbce00")
 			(unit 1)
 			(property "Reference" "J11" (at 185.42000000000002 176.34 0)
 				(effects (font (size 1.27 1.27)))
@@ -1258,7 +1258,7 @@
 		(symbol
 			(lib_id "nagra-shield:CONN_SERVO")
 			(at 185.42000000000002 191.77 0)
-			(uuid "c97fff79-4ae2-4ff0-ba36-2b0cbac66881")
+			(uuid "b380cced-c301-5a2a-8a9b-34fbc7ad452e")
 			(unit 1)
 			(property "Reference" "J12" (at 185.42000000000002 187.77 0)
 				(effects (font (size 1.27 1.27)))
@@ -1270,7 +1270,7 @@
 		(symbol
 			(lib_id "nagra-shield:CONN_PWRIN")
 			(at 250.19 30.48 0)
-			(uuid "aa4f07c7-6d6b-4e68-9d01-c488f51620be")
+			(uuid "4d75bf89-7327-5396-b664-ffe61fd099e9")
 			(unit 1)
 			(property "Reference" "J1" (at 250.19 26.48 0)
 				(effects (font (size 1.27 1.27)))
@@ -1282,7 +1282,7 @@
 		(symbol
 			(lib_id "nagra-shield:FUSE")
 			(at 250.19 44.45 0)
-			(uuid "bbb4b844-5ba5-439d-8950-e2efb3c0a035")
+			(uuid "9012fa12-695a-5962-bcef-ca82184dce5c")
 			(unit 1)
 			(property "Reference" "F1" (at 250.19 40.45 0)
 				(effects (font (size 1.27 1.27)))
@@ -1294,7 +1294,7 @@
 		(symbol
 			(lib_id "nagra-shield:DIODE_SS54")
 			(at 250.19 57.15 0)
-			(uuid "7aaf6b5c-b9d0-4fa9-a474-fd9a8ce82818")
+			(uuid "bf2f03e4-b8ca-571a-9412-b88914b7d839")
 			(unit 1)
 			(property "Reference" "D1" (at 250.19 53.15 0)
 				(effects (font (size 1.27 1.27)))
@@ -1306,7 +1306,7 @@
 		(symbol
 			(lib_id "nagra-shield:CAP_POL")
 			(at 250.19 69.85 0)
-			(uuid "3fd69d22-a9b6-4e67-92a0-d67082b2cf5a")
+			(uuid "cf561c4b-c170-59d4-af51-49a685ccf3ac")
 			(unit 1)
 			(property "Reference" "C1" (at 250.19 65.85 0)
 				(effects (font (size 1.27 1.27)))
@@ -1318,7 +1318,7 @@
 		(symbol
 			(lib_id "nagra-shield:CAP")
 			(at 250.19 82.55 0)
-			(uuid "d6a8ee00-9e44-43ba-b6f6-6269b896d839")
+			(uuid "f61e3de6-213a-5348-8f86-2e847da5dd2a")
 			(unit 1)
 			(property "Reference" "C2" (at 250.19 78.55 0)
 				(effects (font (size 1.27 1.27)))
@@ -1330,7 +1330,7 @@
 		(symbol
 			(lib_id "nagra-shield:CONN_MP1584")
 			(at 250.19 96.52 0)
-			(uuid "2a93b29b-d4d4-44ec-8e0d-9261f6e23165")
+			(uuid "13c94181-aa1b-549e-9817-19a0248933be")
 			(unit 1)
 			(property "Reference" "J2" (at 250.19 92.52 0)
 				(effects (font (size 1.27 1.27)))
@@ -1342,7 +1342,7 @@
 		(symbol
 			(lib_id "nagra-shield:CONN_JMP2")
 			(at 250.19 121.92 0)
-			(uuid "f0210e8e-c3fa-42d7-b927-79141baca7a7")
+			(uuid "46894533-04eb-5afc-9943-83799b2b51f8")
 			(unit 1)
 			(property "Reference" "JP1" (at 250.19 117.92 0)
 				(effects (font (size 1.27 1.27)))
@@ -1354,7 +1354,7 @@
 		(symbol
 			(lib_id "nagra-shield:CONN_JMP3")
 			(at 250.19 134.62 0)
-			(uuid "edd49046-5cd8-4d96-824d-ce722f8d519d")
+			(uuid "aeafb4ab-1b19-57a7-8be4-2b99db23179c")
 			(unit 1)
 			(property "Reference" "JP2" (at 250.19 130.62 0)
 				(effects (font (size 1.27 1.27)))
@@ -1366,7 +1366,7 @@
 		(symbol
 			(lib_id "nagra-shield:CONN_JMP3")
 			(at 250.19 147.32 0)
-			(uuid "add3f4b4-3699-490f-bffe-f07d9d465ea2")
+			(uuid "1f9d96b2-9aa7-5543-89ea-08f24fd4eae8")
 			(unit 1)
 			(property "Reference" "JP3" (at 250.19 143.32 0)
 				(effects (font (size 1.27 1.27)))
@@ -1378,7 +1378,7 @@
 		(symbol
 			(lib_id "nagra-shield:CAP_POL")
 			(at 250.19 160.02 0)
-			(uuid "c1ac2917-c77c-4c59-b9f1-691464220da0")
+			(uuid "6f1196e4-518a-592c-80a6-8e297b21ab3c")
 			(unit 1)
 			(property "Reference" "C3" (at 250.19 156.02 0)
 				(effects (font (size 1.27 1.27)))
@@ -1390,7 +1390,7 @@
 		(symbol
 			(lib_id "nagra-shield:CAP")
 			(at 250.19 171.45 0)
-			(uuid "4e2fef87-df91-402a-ac20-ebbe8ca22981")
+			(uuid "c1c1f78f-6165-5b3a-b936-8fbc25afd10d")
 			(unit 1)
 			(property "Reference" "C4" (at 250.19 167.45 0)
 				(effects (font (size 1.27 1.27)))
@@ -1402,7 +1402,7 @@
 		(symbol
 			(lib_id "nagra-shield:CONN_MOTOR")
 			(at 250.19 185.42000000000002 0)
-			(uuid "fc02e824-0f86-4afb-8a3e-06bf17b9cc6b")
+			(uuid "a8d63dee-10c2-5c18-a797-897e2fb5b68b")
 			(unit 1)
 			(property "Reference" "J5" (at 250.19 181.42000000000002 0)
 				(effects (font (size 1.27 1.27)))
@@ -1414,7 +1414,7 @@
 		(symbol
 			(lib_id "nagra-shield:CONN_POT")
 			(at 250.19 196.85 0)
-			(uuid "518a5085-014b-40f7-8f80-81400c5a19b8")
+			(uuid "9f6ce44c-74c1-5f94-9e86-9ee2c9b9fdc7")
 			(unit 1)
 			(property "Reference" "J13" (at 250.19 192.85 0)
 				(effects (font (size 1.27 1.27)))
@@ -1426,7 +1426,7 @@
 		(symbol
 			(lib_id "nagra-shield:RES")
 			(at 219.71 85.09 0)
-			(uuid "4af5e9aa-3cdb-43ed-a5ab-14122c66eec3")
+			(uuid "68f65910-0010-5f42-b8ea-ce59a04e99df")
 			(unit 1)
 			(property "Reference" "R1" (at 219.71 81.09 0)
 				(effects (font (size 1.27 1.27)))

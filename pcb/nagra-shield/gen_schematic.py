@@ -13,9 +13,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PITCH = 2.54  # KiCad grid unit = 50 mil
 LIB_PREFIX = "nagra-shield"  # префикс библиотеки; lib_id экземпляров = "nagra-shield:SYMBOL"
 
+# Детерминированные UUID: uuid5 от счётчика — перегенерация даёт побайтово
+# одинаковый файл (иначе git видит шум при каждом запуске).
+_UID_NS = uuid.UUID("ca1a6b52-9f3e-4c1a-9c8b-000000000001")  # фиксированный неймспейс
+_uid_counter = 0
+
 
 def uid():
-    return str(uuid.uuid4())
+    global _uid_counter
+    _uid_counter += 1
+    return str(uuid.uuid5(_UID_NS, f"nagra-shield-{_uid_counter}"))
 
 
 # ---------------------------------------------------------------------------
