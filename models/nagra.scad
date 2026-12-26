@@ -1,7 +1,7 @@
 // Редизайн «Nagra» — винтажная студийная дека. Эскиз-макет (геометрия уточняется примеркой).
-// z = 0 — низ шасси. Приёмная катушка ось (0,0), источник (330,0).
-// Плоский корпус-плита: 520 x 245 x 52 мм, катушки Ø200 поверх деки,
-// выступают за задний край на ~20 мм. Пульт — наклонная панель под 30° спереди.
+// z = 0 — низ шасси. Катушки лежат плашмя ПОЛНОСТЬЮ в контуре деки (без свесов).
+// Плоский корпус-плита: 520 x 245 x 52 мм, катушки Ø200 поверх деки, оси на 260 мм.
+// Пульт — наклонная панель под 30° спереди. Протяжка нити — канавкой в деке, под катушками.
 // Цвета по решению: щёчки — Wood PLA (коричневый), дека+панель — светло-серый,
 // поддон/рамки/ручки — чёрный. Электроника (шилд 160x100) — под базой: show="elec".
 
@@ -13,13 +13,14 @@ e = 0.01;
 
 // --- Габариты ---
 X0 = -110; L = 520; D = 245; H = 52;
-axis_y = 42.5;                                // ось катушки: задний край +20 мм
+axis_y = 20;                                  // ось катушки: катушка целиком в контуре
 spool_d = 200;
 table_d = 130;
 well_d = 204;
 hub_d = 58;
 hub_hole = 8.3;
-src_x = 330;
+src_x = 260;                                    // межосевое расстояние катушек
+sp_x = [150 - src_x / 2, 150 + src_x / 2];       // оси катушек симметрично центру деки
 
 // --- Конструкция (z) ---
 base_t = 6;
@@ -42,20 +43,24 @@ hub_h = 10;
 knurl_d = 64;
 knurl_d_inner = 54;
 
-// --- Тракт нити ---
-posts_x = [110, 260];
-post_y = 42.5;
+// --- Тракт нити: канавка в деке под катушками, натяжители заподлицо ---
+posts_x = [80, 220];                             // под внутренними кромками катушек
+post_y = 20;
+groove_w = 16;
+groove_d = 6;                                       // глубина канавки в деке
 
 // ==========================================================
 // --- Нижняя плита + передняя скошенная панель ---
 module chassis() {
-  color("#1c1c22") union() {
-    translate([X0, -D/2, 0]) cube([L, D, base_t]);
-    // передний клин: z 6..20 на фронте, z 6..H на заднем крае панели
-    hull() {
-      translate([X0, panel_bot_y, base_t]) cube([L, 2, 14]);
-      translate([X0, panel_top_y, base_t + 14]) cube([L, 2, H - base_t - 14]);
-    }
+  color("#1c1c22") translate([X0, -D/2, 0]) cube([L, D, base_t]);
+}
+
+// --- Передний клин (наклонная зона пульта): по цветовой схеме он светло-серый,
+//     как дека и панель, а не чёрный как поддон ---
+module front_wedge() {
+  color("#c9cacd") hull() {
+    translate([X0, panel_bot_y, base_t]) cube([L, 2, 14]);
+    translate([X0, panel_top_y, base_t + 14]) cube([L, 2, H - base_t - 14]);
   }
 }
 
@@ -72,11 +77,11 @@ module deck() {
         translate([x - 2, panel_top_y, 22]) cube([4, D/2 - panel_top_y, H - 30]);
     }
     // колодцы под катушки
-    for (x = [0, src_x])
+    for (x = sp_x)
       translate([x, axis_y, base_t]) cylinder(d = well_d, h = well_depth + 1);
-    // тракт нити
-    translate([X0 + 60, post_y - 8, base_t]) cube([L - 120, 16, H - base_t]);
-    for (x = posts_x) translate([x, post_y, base_t]) cylinder(d = 26, h = H - base_t);
+    // протяжка нити: канавка в верхней кромке деки, проходит ПОД катушками
+    translate([sp_x[0], post_y - groove_w / 2, H - groove_d])
+      cube([sp_x[1] - sp_x[0], groove_w, groove_d + e]);
   }
 }
 
@@ -131,15 +136,15 @@ module cheek() {
   color("#6b4a2e") translate([0, -D/2, 0]) cube([10, D, H + 12]);
 }
 
-// --- Стойка-натяжитель ---
+// --- Стойка-натяжитель: низкая, сидит в канавке деки (не выше катушки) ---
 module post(x) {
   color("#c9cacd") difference() {
     union() {
-      translate([x - 8, post_y - 8, H - 2]) cube([16, 16, 16]);
-      translate([x - 5, post_y - 5, H + 14]) cube([10, 10, 8]);
-      translate([x - 5, post_y - 9, H + 22]) cube([10, 2, 2.5]);
+      translate([x - 8, post_y - 8, H - groove_d]) cube([16, 16, groove_d + 2]);
+      translate([x - 5, post_y - 5, H + 2]) cube([10, 10, 4]);
+      translate([x - 5, post_y - 9, H + 6]) cube([10, 2, 2.5]);
     }
-    translate([x, post_y, H + 2]) cylinder(d = 2.5, h = 22);
+    translate([x, post_y, H - groove_d - e]) cylinder(d = 2.5, h = groove_d + 8);
   }
 }
 
@@ -151,9 +156,10 @@ module elec_envelope() {
 // ==========================================================
 module all_chassis() {
   chassis();
+  front_wedge();
   deck();
-  if (show == "all" || show == "hubs") for (x = [0, src_x]) translate([x, axis_y, spool_z + spool_h - 4]) hub();
-  if (show == "all" || show == "spools") for (x = [0, src_x]) {
+  if (show == "all" || show == "hubs") for (x = sp_x) translate([x, axis_y, spool_z + spool_h - 4]) hub();
+  if (show == "all" || show == "spools") for (x = sp_x) {
     translate([x, axis_y, well_z]) turntable();
     translate([x, axis_y, spool_z]) spool();
   }
