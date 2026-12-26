@@ -34,8 +34,8 @@ TB = "TerminalBlock_RND"
 #   ref   — имя на плате;  sym — ref символа схемы, у которого берем нет пина
 #   axis  — 'x': пины 1..N вдоль +X;  'y': вдоль +Y (футпринт поворачивается)
 #   pitch — шаг гребёнки (2.54 у гнезд/резисторов, 5.0 у клеммников, 10.16 у DO-41)
-#   order — порядок выводов футпринта = имена выводов символа sym; None = пятак
-#           на плате не соединяем (запас под будущий перенос пинов в прошивке)
+#   order — порядок выводов футпринта = имена выводов символа sym; None = этот
+#           пятак не соединяем (осознанно: неиспользуемые выводы, напр. D0..D3 LCD)
 # ---------------------------------------------------------------------------
 PLACES = [
     # --- интерфейс Mega 2560 R3: сегменты повторяют физические разрывы -------
@@ -64,35 +64,46 @@ PLACES = [
     ("J4b", SOCK, "PinSocket_1x08_P2.54mm_Vertical", "J4", "y", 2.54, (127.24, 8),
      ["GND", "VDD", "1B", "1A", "2A", "2B", "GND_2", "VM"]),
     # --- периферия: верхняя полоса ------------------------------------------
-    ("J6", SOCK, "PinSocket_1x16_P2.54mm_Vertical", "J6", "x", 2.54, (12, 4), None),
-    ("J7", SOCK, "PinSocket_1x08_P2.54mm_Vertical", "J7", "x", 2.54, (60, 4), None),
-    ("J8", SOCK, "PinSocket_1x05_P2.54mm_Vertical", "J8", "x", 2.54, (86, 4), None),
-    ("J9", SOCK, "PinSocket_1x03_P2.54mm_Vertical", "J9", "x", 2.54, (104, 4), None),
+    # LCD 2004A: пины 7..10 (D0..D3) не соединяем — 4-битный режим, в схеме no_connect
+    ("J6", SOCK, "PinSocket_1x16_P2.54mm_Vertical", "J6", "x", 2.54, (12, 4),
+     ["VSS", "VDD", "VEE", "RS", "RW", "E", None, None, None, None,
+      "D4", "D5", "D6", "D7", "BLA", "BLK"]),
+    ("J7", SOCK, "PinSocket_1x08_P2.54mm_Vertical", "J7", "x", 2.54, (60, 4),
+     ["ROW0", "ROW1", "ROW2", "ROW3", "COL0", "COL1", "COL2", "COL3"]),
+    ("J8", SOCK, "PinSocket_1x05_P2.54mm_Vertical", "J8", "x", 2.54, (86, 4),
+     ["VRX", "VRY", "SW", "VCC", "GND"]),
+    ("J9", SOCK, "PinSocket_1x03_P2.54mm_Vertical", "J9", "x", 2.54, (104, 4),
+     ["OUT", "VCC", "GND"]),
     # --- периферия: правый столбец ------------------------------------------
     ("J5", TB, "TerminalBlock_RND_205-00003_1x04_P5.00mm_Horizontal", "J5",
-     "x", 5.0, (110, 40), None),
-    ("J11", SOCK, "PinSocket_1x04_P2.54mm_Vertical", "J11", "x", 2.54, (110, 52), None),
-    ("J12", SOCK, "PinSocket_1x03_P2.54mm_Vertical", "J12", "x", 2.54, (110, 62), None),
-    ("J10", SOCK, "PinSocket_1x02_P2.54mm_Vertical", "J10", "x", 2.54, (110, 72), None),
+     "x", 5.0, (110, 40), ["A1", "A2", "B1", "B2"]),
+    ("J11", SOCK, "PinSocket_1x04_P2.54mm_Vertical", "J11", "x", 2.54, (110, 52),
+     ["R", "G", "B", "COM"]),
+    ("J12", SOCK, "PinSocket_1x03_P2.54mm_Vertical", "J12", "x", 2.54, (110, 62),
+     ["SIG", "VCC", "GND"]),
+    ("J10", SOCK, "PinSocket_1x02_P2.54mm_Vertical", "J10", "x", 2.54, (110, 72),
+     ["IO", "GND"]),
     # --- нижняя полоса: питание и сервис -------------------------------------
     # (шаг между компонентами увеличен: у гнёзд/клеммников дворы шире шага пятаков)
     ("J1", TB, "TerminalBlock_RND_205-00001_1x02_P5.00mm_Horizontal", "J1",
-     "x", 5.0, (6, 86), None),
+     "x", 5.0, (6, 86), ["VINP", "VINM"]),
     ("F1", "Fuse", "Fuseholder_Clip-5x20mm_Bel_FC-203-22_Lateral_P17.80x5.00mm_D1.17mm_Horizontal",
-     "F1", "x", 17.8, (20, 86), None),
+     "F1", "x", 17.8, (20, 86), ["1", "2"]),
     ("D1", "Diode_THT", "D_DO-41_SOD81_P10.16mm_Horizontal", "D1",
-     "x", 10.16, (44, 86), None),
-    ("C1", "Capacitor_THT", "CP_Radial_D6.3mm_P2.50mm", "C1", "x", 2.5, (60, 86), None),
-    ("C2", "Capacitor_THT", "C_Disc_D10.0mm_W2.5mm_P5.00mm", "C2", "x", 5.0, (68, 86), None),
-    ("J2", SOCK, "PinSocket_1x04_P2.54mm_Vertical", "J2", "x", 2.54, (80, 86), None),
-    ("JP1", SOCK, "PinSocket_1x02_P2.54mm_Vertical", "JP1", "x", 2.54, (94, 86), None),
-    ("JP2", SOCK, "PinSocket_1x03_P2.54mm_Vertical", "JP2", "x", 2.54, (102, 86), None),
-    ("JP3", SOCK, "PinSocket_1x03_P2.54mm_Vertical", "JP3", "x", 2.54, (112, 86), None),
-    ("C3", "Capacitor_THT", "CP_Radial_D6.3mm_P2.50mm", "C3", "x", 2.5, (124, 86), None),
-    ("C4", "Capacitor_THT", "C_Disc_D10.0mm_W2.5mm_P5.00mm", "C4", "x", 5.0, (132, 86), None),
-    ("J13", SOCK, "PinSocket_1x03_P2.54mm_Vertical", "J13", "x", 2.54, (144, 86), None),
+     "x", 10.16, (44, 86), ["A", "K"]),
+    ("C1", "Capacitor_THT", "CP_Radial_D6.3mm_P2.50mm", "C1", "x", 2.5, (60, 86), ["1", "2"]),
+    ("C2", "Capacitor_THT", "C_Disc_D10.0mm_W2.5mm_P5.00mm", "C2", "x", 5.0, (68, 86), ["1", "2"]),
+    ("J2", SOCK, "PinSocket_1x04_P2.54mm_Vertical", "J2", "x", 2.54, (80, 86),
+     ["VINP", "VINM", "VOUTP", "VOUTM"]),
+    ("JP1", SOCK, "PinSocket_1x02_P2.54mm_Vertical", "JP1", "x", 2.54, (94, 86), ["A", "B"]),
+    ("JP2", SOCK, "PinSocket_1x03_P2.54mm_Vertical", "JP2", "x", 2.54, (102, 86), ["1", "2", "3"]),
+    ("JP3", SOCK, "PinSocket_1x03_P2.54mm_Vertical", "JP3", "x", 2.54, (112, 86), ["1", "2", "3"]),
+    ("C3", "Capacitor_THT", "CP_Radial_D6.3mm_P2.50mm", "C3", "x", 2.5, (124, 86), ["1", "2"]),
+    ("C4", "Capacitor_THT", "C_Disc_D10.0mm_W2.5mm_P5.00mm", "C4", "x", 5.0, (132, 86), ["1", "2"]),
+    ("J13", SOCK, "PinSocket_1x03_P2.54mm_Vertical", "J13", "x", 2.54, (144, 86),
+     ["HI", "WIP", "LO"]),
     ("R1", "Resistor_THT", "R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
-     "R1", "x", 10.16, (10, 70), None),
+     "R1", "x", 10.16, (10, 70), ["1", "2"]),
 ]
 
 # Отверстия крепления M3 по углам
@@ -163,6 +174,10 @@ def main():
             rev[(ref, pin)] = netname
 
     board = pcbnew.BOARD()
+    # Правила DRC: зазор 0.2 мм — тот же, под который трассирует Freerouting.
+    # Без этой строки BOARD.Save() пишет в .kicad_pro min_clearance=0,
+    # и DRC молчит о зазорах на меди (проверено: 431 нарушение при 0.0).
+    board.GetDesignSettings().m_MinClearance = 200000
     ni = board.GetNetInfo()
     netcache = {}
 

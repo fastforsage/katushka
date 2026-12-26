@@ -27,8 +27,10 @@ Mega 2560, мотор NEMA17 с драйвером TMC2209, серва в рол
 - [Дизайн и архитектура](docs/nagra-design.md) · [План сборки и печати](docs/nagra-build.md) · [Чек-лист закупки](docs/nagra-shopping.md)
 - [Плата-шилд для Mega 2560](docs/nagra-shield.md) · [Нет-таблица шилда](docs/nagra-shield-nets.md) · [Схема (PDF)](docs/nagra/schematic.pdf)
 
-> **Состояние шилда:** схема готова (ERC — 0 нарушений), раскладка платы — черновик
-> (генератор `pcb/nagra-shield/gen_pcb.py`, трассировка не выполнена). Печать деталей не начиналась.
+> **Состояние шилда:** схема готова (ERC — 0 нарушений), раскладка и трассировка готовы
+> (`pcb/nagra-shield/gen_pcb.py` + `route.sh`: Freerouting 0 unrouted, DRC — 0 unconnected
+> и 0 нарушений зазоров на меди; остались только inherent silk/courtyard warning'и гребёнок Mega).
+> Печать деталей не начиналась.
 
 ## Подключение
 
