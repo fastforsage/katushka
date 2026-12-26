@@ -13,7 +13,7 @@
 - [ ] Резистор 220 Ом ×1 — [Ozon](https://www.ozon.ru/category/rezistor-220-ohm/)
 - [ ] Макетная плата или клеммники ×1 — [Ozon](https://www.ozon.ru/category/makietnye-platy/)
 - [ ] Провода Dupont М-М, М-П, силовые ×набор — [Ozon](https://www.ozon.ru/category/provoda-dupont/)
-- [ ] SS-5GL (запасной датчик прутка) ×1 — [Ozon](https://www.ozon.ru/category/ss-5gl/)
+- [ ] SS-5GL с роликом (запасной датчик прутка) ×1 — [Ozon](https://www.ozon.ru/category/ss-5gl/) — брать вариант «с роликом», не голый плунжер
 
 ## Механика
 - [x] Подшипник 608ZZ ×6 — [Ozon](https://www.ozon.ru/product/podshipnik-608-zz-8-22-7-mm-rossiya-1622848647/)
