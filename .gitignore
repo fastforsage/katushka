@@ -1,2 +1,4 @@
+__pycache__/
+*.net
 *-erc.rpt
 *-drc.rpt

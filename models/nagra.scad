@@ -1,10 +1,12 @@
-// Редизайн «Nagra» — винтажная студийная дека. Скетч (эскиз).
+// Редизайн «Nagra» — винтажная студийная дека. Эскиз-макет (геометрия уточняется примеркой).
 // z = 0 — низ шасси. Приёмная катушка ось (0,0), источник (330,0).
 // Плоский корпус-плита: 520 x 245 x 52 мм, катушки Ø200 поверх деки,
 // выступают за задний край на ~20 мм. Пульт — наклонная панель под 30° спереди.
+// Цвета по решению: щёчки — Wood PLA (коричневый), дека+панель — светло-серый,
+// поддон/рамки/ручки — чёрный. Электроника (шилд 160x100) — под базой: show="elec".
 
 part = "assembly"; // [assembly]
-show = "all";      // all | chassis | deck | hubs | panel | spools
+show = "all";      // all | chassis | deck | hubs | panel | spools | elec
 
 $fn = 72;
 e = 0.01;
@@ -78,12 +80,12 @@ module deck() {
   }
 }
 
-// --- Панель (наклонная, как декоративная вставка) ---
+// --- Панель (наклонная; по решению цвет деки — светло-серый) ---
 module panel() {
-  color("#15151a") translate([X0 + L/2 - panel_w/2, 0, 0]) {
+  color("#c9cacd") translate([X0 + L/2 - panel_w/2, 0, 0.8]) {
     hull() {
       translate([0, panel_bot_y - 0.2, 17.5]) cube([panel_w, 4, 3]);
-      translate([0, panel_top_y, H - 4]) cube([panel_w, 4, 4]);
+      translate([0, panel_top_y + 1, H - 4]) cube([panel_w, 4, 4]);
     }
   }
 }
@@ -141,6 +143,11 @@ module post(x) {
   }
 }
 
+// --- Габарит электроники под базой (шилд 160x100 + высота стека ~20 мм) ---
+module elec_envelope() {
+  color("#2e7d32", 0.45) translate([150 - 80, -50, -20]) cube([160, 100, 20]);
+}
+
 // ==========================================================
 module all_chassis() {
   chassis();
@@ -158,6 +165,7 @@ module all_chassis() {
     translate([X0 + 1, 0, 0]) cheek();
     translate([X0 + L - 11, 0, 0]) cheek();
   }
+  if (show == "elec") elec_envelope();
 }
 
 if (part == "assembly") all_chassis();
