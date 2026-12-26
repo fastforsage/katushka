@@ -36,7 +36,7 @@ volatile Traverse trv;               // положение укладчика в
 volatile uint16_t targetInc = 0, curInc = 0;
 volatile uint32_t stepCount = 0;
 
-ISR(TIMER1_COMPA_vect) {
+ISR(TIMER2_COMPB_vect) {
   static uint16_t phase = 0;
   static uint8_t ramp = 0;
 
@@ -331,11 +331,11 @@ void setup() {
   guideTo(0);
   light(0, 0, 1);
 
-  noInterrupts();  // Timer1: CTC, 20 кГц (Servo на Mega использует Timer5)
-  TCCR1A = 0;
-  TCCR1B = _BV(WGM12) | _BV(CS11);
-  OCR1A = F_CPU / 8 / TICK_HZ - 1;
-  TIMSK1 = _BV(OCIE1A);
+  noInterrupts();  // Timer2: CTC, 20 кГц (Servo на Mega использует Timer5)
+  TCCR2A = _BV(WGM21) | _BV(WGM22);
+  TCCR2B = _BV(CS21);
+  OCR2B = F_CPU / 8 / TICK_HZ - 1;
+  TIMSK2 = _BV(OCIE2B);
   interrupts();
   draw();
 }
