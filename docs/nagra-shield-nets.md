@@ -1,9 +1,9 @@
 # Нет-таблица шила Nagra (автогенерация: pcb/nagra-shield/gen_schematic.py)
 
-- **12V**: D1.K, J2.VINP, C1.1, C2.1, J4.VS, C3.1, J11.COM
+- **12V**: D1.K, J2.VINP, C1.1, C2.1, J4.VM, C3.1, J11.COM
 - **12V_F**: F1.2, D1.A
 - **12V_IN**: J1.VINP, F1.1
-- **5V**: JP1.B, J6.VDD, R1.1, J12.VCC, J8.VCC, J9.VCC, J4.VIO, JP2.1, JP3.1, U1.+5V, C4.1, J13.HI
+- **5V**: JP1.B, J6.VDD, R1.1, J12.VCC, J8.VCC, J9.VCC, J4.VDD, JP2.1, JP3.1, U1.+5V, C4.1, J13.HI
 - **5V_MP**: J2.VOUTP, JP1.A
 - **A0**: U1.A0, J8.VRX
 - **A1**: U1.A1, J8.VRY
@@ -33,10 +33,10 @@
 - **D8**: U1.D8, J4.STEP
 - **D9**: U1.D9, J4.DIR
 - **GND**: J1.VINM, C1.2, C2.2, J2.VINM, J2.VOUTM, J4.GND, J4.GND_2, J6.BLK, J6.RW, J8.GND, J9.GND, J10.GND, J12.GND, J13.LO, U1.GND, U1.GND_2, C3.2, C4.2, JP2.3, JP3.3
-- **MOT_A1**: J4.A2, J5.A1
-- **MOT_A2**: J4.A1, J5.A2
-- **MOT_B1**: J4.B1, J5.B1
-- **MOT_B2**: J4.B2, J5.B2
+- **MOT_A1**: J4.1A, J5.A1
+- **MOT_A2**: J4.1B, J5.A2
+- **MOT_B1**: J4.2A, J5.B1
+- **MOT_B2**: J4.2B, J5.B2
 - **MS1**: J4.MS1, JP2.2
 - **MS2**: J4.MS2, JP3.2
 - **V0**: J6.V0, J13.WIP

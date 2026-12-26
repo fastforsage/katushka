@@ -136,11 +136,13 @@ def main():
     mega_nc = [nm for nm in mega_left + mega_right if nm not in mega_used]
     lib_blocks.append(add_sym("MEGA2560R3", mega_left, mega_right, w=60.0, nc=mega_nc))
 
-    # RX/TX/CLK TMC2209 не задействованы (standalone-режим MS1/MS2->5V) -> no_connect
+    # Порядок выводов = физический MKS TMC2209 V2.0 (официальная SIZE_PIN.png):
+    # слева сверху вниз DIR, STEP, CLK, PDN/UART, UART, MS2, MS1, EN.
+    # CLK/PDN_UART/UART не задействованы (standalone-режим MS1/MS2->5V) -> no_connect
     lib_blocks.append(add_sym("CONN_TMC2209",
-                              ["EN", "MS1", "MS2", "RX", "TX", "CLK", "STEP", "DIR"],
-                              ["VS", "GND", "A2", "A1", "B1", "B2", "VIO", "GND"],
-                              w=30.0, nc=("RX", "TX", "CLK")))
+                              ["DIR", "STEP", "CLK", "PDN_UART", "UART", "MS2", "MS1", "EN"],
+                              ["GND", "VDD", "1B", "1A", "2A", "2B", "GND", "VM"],
+                              w=30.0, nc=("CLK", "PDN_UART", "UART")))
     lib_blocks.append(add_sym("CONN_LCD2004",
                               ["RS", "E", "D4", "D5", "D6", "D7", "RW", "V0", "BLA", "BLK", "VDD"],
                               (), w=24.0))
@@ -194,14 +196,14 @@ def main():
     net("12V_IN", ("J1", "VINP"), ("F1", "1"))
     net("12V_F", ("F1", "2"), ("D1", "A"))
     net("12V", ("D1", "K"), ("J2", "VINP"),
-        ("C1", "1"), ("C2", "1"), ("J4", "VS"), ("C3", "1"), ("J11", "COM"))
+        ("C1", "1"), ("C2", "1"), ("J4", "VM"), ("C3", "1"), ("J11", "COM"))
     net("GND", ("J1", "VINM"), ("C1", "2"), ("C2", "2"), ("J2", "VINM"), ("J2", "VOUTM"),
         ("J4", "GND"), ("J4", "GND_2"), ("J6", "BLK"), ("J6", "RW"),
         ("J8", "GND"), ("J9", "GND"), ("J10", "GND"), ("J12", "GND"),
         ("J13", "LO"), ("U1", "GND"), ("U1", "GND_2"),
         ("C3", "2"), ("C4", "2"), ("JP2", "3"), ("JP3", "3"))
     net("5V", ("JP1", "B"), ("J6", "VDD"), ("R1", "1"), ("J12", "VCC"),
-        ("J8", "VCC"), ("J9", "VCC"), ("J4", "VIO"), ("JP2", "1"), ("JP3", "1"),
+        ("J8", "VCC"), ("J9", "VCC"), ("J4", "VDD"), ("JP2", "1"), ("JP3", "1"),
         ("U1", "+5V"), ("C4", "1"), ("J13", "HI"))
     net("5V_MP", ("J2", "VOUTP"), ("JP1", "A"))
     # LCD
@@ -233,12 +235,12 @@ def main():
     net("D10", ("U1", "D10"), ("J4", "EN"))
     net("MS1", ("J4", "MS1"), ("JP2", "2"))
     net("MS2", ("J4", "MS2"), ("JP3", "2"))
-    # RX/TX/CLK TMC2209, IOREF/RST/3V3/VIN Mega — не задействованы (тип no_connect)
-    # мотор
-    net("MOT_A1", ("J4", "A2"), ("J5", "A1"))
-    net("MOT_A2", ("J4", "A1"), ("J5", "A2"))
-    net("MOT_B1", ("J4", "B1"), ("J5", "B1"))
-    net("MOT_B2", ("J4", "B2"), ("J5", "B2"))
+    # CLK/PDN_UART/UART TMC2209, IOREF/RST/3V3/VIN Mega — не задействованы (тип no_connect)
+    # мотор: обмотки MKS 1A/1B и 2A/2B на клеммы J5 A1/A2 и B1/B2
+    net("MOT_A1", ("J4", "1A"), ("J5", "A1"))
+    net("MOT_A2", ("J4", "1B"), ("J5", "A2"))
+    net("MOT_B1", ("J4", "2A"), ("J5", "B1"))
+    net("MOT_B2", ("J4", "2B"), ("J5", "B2"))
 
     # --- сборка файла ------------------------------------------------------------
     # KiCad переворачивает Y символа при инстанцировании: пины с relative_y=k
@@ -285,7 +287,7 @@ def main():
         (250, 24, "Вход 12 В: предохранитель + SS54 (защита от переполюсовки)"),
         (250, 128, "JP1: замкнут = питание от MP1584; разомкнут+USB = от Mega"),
         (250, 141, "JP2/JP3: перемычка 1-2 = MS=HIGH (1/16), 2-3 = MS=GND"),
-        (185, 36, "Гнездо TMC2209 (модуль 2x8): EN MS1 MS2 RX TX CLK STEP DIR"),
+        (185, 36, "Гнездо TMC2209 (MKS V2.0): DIR STEP CLK PDN/UART UART MS2 MS1 EN"),
         (105, 58, "Arduino Mega 2560 R3: D0-D21 / D22-D53 / A0-A15"),
     ]
     for x, y, txt in notes:
