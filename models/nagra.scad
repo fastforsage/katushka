@@ -6,7 +6,7 @@
 // поддон/рамки/ручки — чёрный. Электроника (шилд 160x100) — под базой: show="elec".
 
 part = "assembly"; // [assembly]
-show = "all";      // all | chassis | deck | hubs | panel | spools | elec
+show = "all";      // all | chassis | deck | hubs | controls | spools | elec
 
 $fn = 72;
 e = 0.01;
@@ -86,13 +86,65 @@ module deck() {
 }
 
 // --- Панель (наклонная; по решению цвет деки — светло-серый) ---
-module panel() {
-  color("#c9cacd") translate([X0 + L/2 - panel_w/2, 0, 0.8]) {
-    hull() {
-      translate([0, panel_bot_y - 0.2, 17.5]) cube([panel_w, 4, 3]);
-      translate([0, panel_top_y + 1, H - 4]) cube([panel_w, 4, 4]);
-    }
+// Наклонная поверхность пульта = front_wedge(); элементы управления кладутся
+// на неё через on_slope(x): rotate([slope_a,0,0]) в точке середины скоса.
+slope_a = atan2(H - 20, panel_top_y - panel_bot_y);      // угол скоса ~35.7°
+slope_mid = norm([panel_top_y - panel_bot_y, H - 20]) / 2;
+sm_y = panel_bot_y + slope_mid * cos(slope_a);
+sm_z = 20 + slope_mid * sin(slope_a);
+
+module on_slope(x) {
+  // +0.8 по нормали: нижняя плоскость элемента не совпадает с плоскостью клина
+  translate([x, sm_y, sm_z]) rotate([slope_a, 0, 0]) translate([0, 0, 0.8]) children();
+}
+
+// LCD 2004A: чёрная рамка 102×48 + стекло 98×40
+module lcd_block() {
+  color("#22222a") translate([-51, -24, 0]) cube([102, 48, 2]);
+  color("#12333a") translate([-49, -20, 2]) cube([98, 40, 1]);
+}
+
+// RGB-индикатор в квадратном окошке + три огонька R/G/B
+module rgb_window() {
+  color("#22222a") difference() {
+    translate([-8, -8, 0]) cube([16, 16, 2]);
+    translate([-6, -6, 1]) cube([12, 12, 2]);
   }
+  color("#ff3b30") translate([-4, 0, 1]) cylinder(d = 3.5, h = 1.2);
+  color("#34c759") translate([0, 0, 1]) cylinder(d = 3.5, h = 1.2);
+  color("#0a84ff") translate([4, 0, 1]) cylinder(d = 3.5, h = 1.2);
+}
+
+// Кнопка питания: серебристое кольцо + чёрная кнопка
+module power_btn() {
+  color("#c9cacd") cylinder(d = 12, h = 1.5);
+  color("#22222a") translate([0, 0, 1.5]) cylinder(d = 9, h = 2.5);
+}
+
+// Джойстик — точёная ручка в стиле регулятора Nagra
+module joystick() {
+  color("#22222a") {
+    cylinder(d = 26, h = 2);
+    translate([0, 0, 2]) cylinder(d = 20, h = 7);
+  }
+  color("#c9cacd") translate([0, 0, 9]) cylinder(d = 14, h = 3);
+  color("#22222a") translate([0, 0, 12]) sphere(d = 13);
+}
+
+// Клавиатура 4×4 под алюминиево-серой маской, клавиши квадратные
+module keyboard() {
+  color("#8f9096") translate([-20, -22, 0]) cube([40, 44, 1.5]);
+  color("#2a2a30") for (i = [0:3], j = [0:3])
+    translate([-12.75 + i * 8.5, -12.75 + j * 8.5, 1.5]) cube([7, 7, 2]);
+}
+
+// Раскладка пульта слева направо: LCD, окошко RGB, кнопка, джойстик, клавиатура
+module controls() {
+  on_slope(86) lcd_block();
+  on_slope(152) rgb_window();
+  on_slope(174) power_btn();
+  on_slope(200) joystick();
+  on_slope(240) keyboard();
 }
 
 // --- NAB-хаб ---
@@ -163,10 +215,8 @@ module all_chassis() {
     translate([x, axis_y, well_z]) turntable();
     translate([x, axis_y, spool_z]) spool();
   }
-  if (show == "all" || show == "panel") {
-    panel();
-    for (x = posts_x) post(x);
-  }
+  if (show == "all" || show == "controls") controls();
+  if (show == "all" || show == "deck") for (x = posts_x) post(x);
   if (show == "all") {
     translate([X0 + 1, 0, 0]) cheek();
     translate([X0 + L - 11, 0, 0]) cheek();
