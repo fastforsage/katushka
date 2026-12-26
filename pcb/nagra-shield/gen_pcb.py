@@ -67,7 +67,7 @@ PLACES = [
     ("J6", SOCK, "PinSocket_1x16_P2.54mm_Vertical", "J6", "x", 2.54, (12, 4), None),
     ("J7", SOCK, "PinSocket_1x08_P2.54mm_Vertical", "J7", "x", 2.54, (60, 4), None),
     ("J8", SOCK, "PinSocket_1x05_P2.54mm_Vertical", "J8", "x", 2.54, (86, 4), None),
-    ("J9", SOCK, "PinSocket_1x03_P2.54mm_Vertical", "J9", "x", 2.54, (100, 4), None),
+    ("J9", SOCK, "PinSocket_1x03_P2.54mm_Vertical", "J9", "x", 2.54, (104, 4), None),
     # --- периферия: правый столбец ------------------------------------------
     ("J5", TB, "TerminalBlock_RND_205-00003_1x04_P5.00mm_Horizontal", "J5",
      "x", 5.0, (110, 40), None),
@@ -75,21 +75,22 @@ PLACES = [
     ("J12", SOCK, "PinSocket_1x03_P2.54mm_Vertical", "J12", "x", 2.54, (110, 62), None),
     ("J10", SOCK, "PinSocket_1x02_P2.54mm_Vertical", "J10", "x", 2.54, (110, 72), None),
     # --- нижняя полоса: питание и сервис -------------------------------------
+    # (шаг между компонентами увеличен: у гнёзд/клеммников дворы шире шага пятаков)
     ("J1", TB, "TerminalBlock_RND_205-00001_1x02_P5.00mm_Horizontal", "J1",
-     "x", 5.0, (6, 88), None),
+     "x", 5.0, (6, 86), None),
     ("F1", "Fuse", "Fuseholder_Clip-5x20mm_Bel_FC-203-22_Lateral_P17.80x5.00mm_D1.17mm_Horizontal",
-     "F1", "x", 17.8, (16, 88), None),
+     "F1", "x", 17.8, (20, 86), None),
     ("D1", "Diode_THT", "D_DO-41_SOD81_P10.16mm_Horizontal", "D1",
-     "x", 10.16, (40, 88), None),
-    ("C1", "Capacitor_THT", "CP_Radial_D6.3mm_P2.50mm", "C1", "x", 2.5, (56, 88), None),
-    ("C2", "Capacitor_THT", "C_Disc_D10.0mm_W2.5mm_P5.00mm", "C2", "x", 5.0, (64, 88), None),
-    ("J2", SOCK, "PinSocket_1x04_P2.54mm_Vertical", "J2", "x", 2.54, (76, 88), None),
-    ("JP1", SOCK, "PinSocket_1x02_P2.54mm_Vertical", "JP1", "x", 2.54, (90, 88), None),
-    ("JP2", SOCK, "PinSocket_1x03_P2.54mm_Vertical", "JP2", "x", 2.54, (98, 88), None),
-    ("JP3", SOCK, "PinSocket_1x03_P2.54mm_Vertical", "JP3", "x", 2.54, (108, 88), None),
-    ("C3", "Capacitor_THT", "CP_Radial_D6.3mm_P2.50mm", "C3", "x", 2.5, (120, 88), None),
-    ("C4", "Capacitor_THT", "C_Disc_D10.0mm_W2.5mm_P5.00mm", "C4", "x", 5.0, (128, 88), None),
-    ("J13", SOCK, "PinSocket_1x03_P2.54mm_Vertical", "J13", "x", 2.54, (140, 88), None),
+     "x", 10.16, (44, 86), None),
+    ("C1", "Capacitor_THT", "CP_Radial_D6.3mm_P2.50mm", "C1", "x", 2.5, (60, 86), None),
+    ("C2", "Capacitor_THT", "C_Disc_D10.0mm_W2.5mm_P5.00mm", "C2", "x", 5.0, (68, 86), None),
+    ("J2", SOCK, "PinSocket_1x04_P2.54mm_Vertical", "J2", "x", 2.54, (80, 86), None),
+    ("JP1", SOCK, "PinSocket_1x02_P2.54mm_Vertical", "JP1", "x", 2.54, (94, 86), None),
+    ("JP2", SOCK, "PinSocket_1x03_P2.54mm_Vertical", "JP2", "x", 2.54, (102, 86), None),
+    ("JP3", SOCK, "PinSocket_1x03_P2.54mm_Vertical", "JP3", "x", 2.54, (112, 86), None),
+    ("C3", "Capacitor_THT", "CP_Radial_D6.3mm_P2.50mm", "C3", "x", 2.5, (124, 86), None),
+    ("C4", "Capacitor_THT", "C_Disc_D10.0mm_W2.5mm_P5.00mm", "C4", "x", 5.0, (132, 86), None),
+    ("J13", SOCK, "PinSocket_1x03_P2.54mm_Vertical", "J13", "x", 2.54, (144, 86), None),
     ("R1", "Resistor_THT", "R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
      "R1", "x", 10.16, (10, 70), None),
 ]
@@ -188,6 +189,13 @@ def main():
         fp = load_fp("MountingHole", "MountingHole_3.2mm_M3")
         fp.SetReference(f"H{x}_{y}")
         fp.SetPosition(pcbnew.VECTOR2I(x * MM, y * MM))
+        # надпись крепления уводим за контур платы: на плате она не нужна,
+        # а внутри перекрывает шелкографию соседних гнёзд
+        for f in fp.GetFields():
+            if f.GetName() == "Reference":
+                fy = -4 if y < 50 else 104
+                f.SetTextX(x * MM)
+                f.SetTextY(fy * MM)
         board.Add(fp)
 
     all_pads = []
