@@ -13,6 +13,17 @@
 - Наклонная панель под 30–35° спереди.
 - Протяжка: канавка в деке под катушками + 2 низкие стойки-натяжителя с V-канавками.
 
+### 1.1.1. План механизма в документации
+
+В `docs/nagra-design.md` (§2.3.1) есть план тракта нити и укладчика (вид сверху,
+`docs/nagra/mechanism_top.png` и детальный `mechanism_detail.png`). Генерация:
+
+```bash
+DISPLAY=:99 openscad -o docs/nagra/mechanism_top.png \
+  models/nagra_mechanism.scad --camera 150,0,900,150,0,0 --viewall --imgsize 1800,850
+python3 models/make_detail.py
+```
+
 ### 1.2. Детали для печати (новые/изменённые)
 
 | Деталь | Кол-во | Печатается | Комментарий |
