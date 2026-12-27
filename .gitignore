@@ -3,3 +3,4 @@ __pycache__/
 *-erc.rpt
 *-drc.rpt
 *.kicad_prl
+pcb/nagra-shield/output/

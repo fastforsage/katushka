@@ -56,7 +56,7 @@ draw.text((canvas_w//2, 24), "Тракт нити и укладчик — Nagra"
 # Top labels (canvas y = 60)
 top_labels = [
     ("Натяжитель с V-канавкой", 0.22, INK, 80, 30),
-    ("Рычаг сервы",            0.52, ACCENT, 150, 34),
+    ("Рычаг сервы",            0.52, ACCENT, 140, 18),
     ("Пруток 175 мкм",          0.82, ORANGE, 205, 26),
 ]
 for text, frac, color, s_x, s_y in top_labels:

@@ -65,8 +65,14 @@ module spool_view(x) {
 
 module tensioner(x) {
   color(black_c) translate([x - 8, groove_y - 8, 9.6]) cube([16, 16, 4.5]);
-  color(deck_c) translate([x - 5, groove_y - 5, 14.1]) cube([10, 10, 3]);
-  color(groove_c) translate([x - 5, groove_y - 1.8, 17.15]) cube([10, 3.6, 1.4]);
+  // крышка — два крылышка с V-вырезом посередине
+  color(deck_c) {
+    translate([x - 5, groove_y - 5, 14.1]) cube([10, 3.1, 3]);   // нижнее крылышко
+    translate([x - 5, groove_y + 1.9, 14.1]) cube([10, 3.1, 3]);  // верхнее крылышко
+  }
+  // тёмная канавка + пруток, лежащий в ней
+  color(groove_c) translate([x - 5, groove_y - 1.9, 14.1]) cube([10, 3.8, 1.2]);
+  color(thread_c) translate([x - 6, groove_y - 1.5, 14.4]) cube([12, 3.0, 2.2]);
 }
 
 module arm_slot() {
@@ -97,9 +103,9 @@ module sensor_post() {
 module filament_path() {
   color(thread_c) {
     // сегмент 1: источник (правая катушка) -> глазок (проходит натяжитель 220)
-    translate([eyelet_x, groove_y - 2.0, 11.8]) cube([235 - eyelet_x, 4.0, 4.0]);
+    translate([eyelet_x, groove_y - 2.0, 9.4]) cube([235 - eyelet_x, 4.0, 4.0]);
     // сегмент 2: глазок -> приёмная катушка (проходит натяжитель 80 и датчик 55)
-    translate([35, groove_y - 2.0, 11.8]) cube([eyelet_x - 35, 4.0, 4.0]);
+    translate([35, groove_y - 2.0, 9.4]) cube([eyelet_x - 35, 4.0, 4.0]);
   }
 }
 
