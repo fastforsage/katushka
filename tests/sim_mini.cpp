@@ -1,4 +1,4 @@
-// Симуляция: нажимаем клавиши, крутим таймер, смотрим экран, мотор и серву.
+// Симуляция: нажимаем клавиши, крутим таймер, смотрим экран и мотор.
 // g++ -std=c++11 -Itests/mock tests/sim_mini.cpp -o /tmp/s && /tmp/s
 #include <cassert>
 #include <Arduino.h>
@@ -48,13 +48,10 @@ static void click(int ms) { swDown = true; run(ms); swDown = false; run(50); }
 int main() {
   setup();
   screen();
-  press("BBBBB#20#");            // Dlina = 20 м
-  assert(cfg.value[I_TARGET] == 20);
-  press("BB#D32#");             // левая щека -32 мм
-  assert(cfg.value[I_LEFT] == -32);
-  press("B#32#");               // правая щека +32 мм
-  assert(cfg.value[I_RIGHT] == 32);
-  press("AAAAAAAA");             // назад к START
+  // целевая длина 10 м (ёмкость катушки ~14.5 м при 1.75 мм)
+  press("BBB#10#");
+  assert(cfg.value[I_TARGET] == 10);
+  press("AAA");
   assert(menu == -1);
   press("#");
   assert(state == WINDING);
@@ -72,54 +69,34 @@ int main() {
   press("#");
   assert(state == WINDING);
   uint32_t start = ticks;
-  while (state == WINDING && ticks - start < 60UL * 60 * 20000) run(1000);
+  while (state == WINDING && ticks - start < 120UL * 60 * 20000) run(1000);
   screen();
-  assert(state == DONE && pins[EN_PIN] == HIGH && meters >= 20 && meters < 20.5f);
-  assert(trv.layer >= 1 && servo.lo >= 1000 && servo.hi <= 2000);
-  // джойстик: меню, изменение значения, пауза и стоп долгим нажатием
-  press("#");
-  assert(state == MENU && menu == -1);
-  down();
-  assert(menu == I_SPOOL);
-  click(100); up(); click(100);  // PLAST/SVOYA -> следующий пресет
-  down(); down();
-  assert(menu == I_DIAM);
-  up();
-  assert(menu == I_MATERIAL);
-  down(); click(100);
-  assert(state == EDIT);
-  up(); up(); click(100);
-  assert(state == MENU && cfg.value[I_DIAM] == 177);
-  click(100);
-  stick(joyX, 1023);
+  assert(state == DONE && pins[EN_PIN] == HIGH && meters >= 10 && meters < 10.5f);
+  // джойстик: меню -> I_DIAM, +2 кнопкой, +10 джойстиком, сохранение
+  press("#");  // DONE -> MENU
+  assert(state == MENU);
+  down();  // -1 -> 0 (I_MATERIAL)
+  click(100);  // EDIT
+  click(100);  // сохранить -> MENU
+  down();  // 0 -> 1 (I_DIAM)
+  click(100);  // EDIT
+  up(); up();  // 175 -> 177
+  stick(joyX, 1023);  // +10 -> 187
+  click(100);  // сохранить -> MENU
   assert(cfg.value[I_DIAM] == 187);
-  stick(joyX, 0);
-  assert(cfg.value[I_DIAM] == 177);
-  click(100);
-  joyY = 1023; run(1200); joyY = 512; run(100);  // удержание повторяет
-  assert(menu > I_CORE);
-  while (menu != -1) up();
-  press("B#");  // пресет картонной катушки
-  cfg.value[I_SPOOL] = 0;
-  press("A#");
-  assert(cfg.value[I_SPOOL] == 1 && cfg.value[I_LEFT] == -31 && cfg.value[I_RIGHT] == 31);
-  press("A");
-  assert(menu == -1);
-  screen();
-  click(100);
-  assert(state == WINDING);
-  run(2000);
-  click(100);
-  assert(state == PAUSED);
-  click(1200);
-  assert(state == DONE);
-  // конец прутка: луч KY-010 открылся
-  press("##");
+  // конец прутка: луч KY-010 открыт
+  up();  // 1 -> 0
+  up();  // 0 -> -1 (START)
+  filament = false;
+  press("#");  // начать не должен: пруток отсутствует
+  assert(state == MENU);
+  filament = true;
+  press("#");
   assert(state == WINDING);
   run(2000);
   filament = false;
   run(500);
   assert(state == DONE && strcmp(doneText, "KONEC") == 0);
   screen();
-  printf("20 m: %.1f min, layers %u, servo %d..%d us\nOK\n", ticks / 1200000.0, trv.layer + 1, servo.lo, servo.hi);
+  printf("10 m: %.1f min, meters %.1f, turns %u\nOK\n", ticks / 1200000.0, meters, (unsigned int)(stepCount / STEPS_PER_REV));
 }

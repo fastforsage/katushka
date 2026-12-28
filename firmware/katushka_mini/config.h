@@ -1,5 +1,6 @@
-// Arduino Mega 2560, NEMA17 + TMC2209, серва MG90S/SG90, LCD 2004A, джойстик, клавиатура 4x4.
-// Катушки лежат плашмя: укладчик ходит вверх-вниз.
+// Arduino Mega 2560, NEMA17 + TMC2209, LCD 2004A, джойстик, клавиатура 4x4.
+// Плоские катушки Ø200 плашмя на деке (без канавок/колодцев): нить спиралью
+// на лице диска, без сервы.
 #pragma once
 
 // LCD 2004A без I2C: RS, E, D4..D7 (RW -> GND, V0 -> средний вывод потенциометра)
@@ -13,7 +14,6 @@ const uint8_t COL_PINS[4] = {34, 35, 36, 37};
 #define STEP_PIN      8
 #define DIR_PIN       9
 #define EN_PIN       10   // активный LOW
-#define SERVO_PIN    12
 #define BUZZER_PIN    7
 #define LED_R_PIN     4   // RGB-модуль HW-479
 #define LED_G_PIN     5
@@ -23,23 +23,20 @@ const uint8_t COL_PINS[4] = {34, 35, 36, 37};
 #define JOY_X_PIN    A0
 #define JOY_Y_PIN    A1
 #define JOY_SW_PIN   43
-#define JOY_INVERT_X 0            // влево/вправо наоборот -> 1
-#define JOY_INVERT_Y 0            // вверх/вниз наоборот -> 1
+#define JOY_INVERT_X 0
+#define JOY_INVERT_Y 0
 
 // Датчик прутка: оптический прерыватель KY-010, пруток перекрывает луч.
-// Если при заправленном прутке пишет "net prutka", замените HIGH на LOW.
+// Если при заправленном прутке пишет "нет прутка", замените HIGH на LOW.
 #define USE_FILAMENT_SENSOR 1
 #define FILAMENT_PIN 40
 #define FILAMENT_PRESENT HIGH
 
-#define MOTOR_DIR_INVERT 0        // катушка крутится не туда -> 1
+#define MOTOR_DIR_INVERT 0
 #define STEPS_PER_REV    3200UL   // 200 шагов * 1/16
 #define RPM_MIN   10
-#define RPM_MAX  120              // если мотор срывается - уменьшите
+#define RPM_MAX  120
 
-#define PITCH_FACTOR 1.05f
-#define ARM_MM       50.0f        // от оси сервы до глазка
-#define EDGE_MAX_MM  38           // дальше от середины рычаг не водим
-#define SERVO_CENTER_US 1500
-#define SERVO_US_PER_DEG 10.3f    // если ход не совпадает с расчётным — подправить
-#define SERVO_INVERT 0            // укладчик идёт вверх вместо вниз -> 1
+// Геометрия плоской катушки (см. models/nagra.scad): диск Ø200, hub Ø58.
+#define SPOOL_HUB_MM 58.0f     // ступица
+#define SPOOL_OUTER_MM 200.0f  // внешний диаметр диска

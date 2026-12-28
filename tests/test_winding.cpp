@@ -2,30 +2,30 @@
 #include <cassert>
 #include <cmath>
 #include <cstdio>
-#include "../firmware/katushka/winding.h"
+#include "../firmware/katushka_mini/winding.h"
 
 int main() {
-  Traverse t;
-  const int32_t left = 4000, right = 30000;  // 65 мм при 400 шаг/мм
-  const uint32_t perRev = 735;               // 1.75 мм * 1.05 * 400
-  t.begin(left, right, perRev, 3200);
+  // Радиус витка убывает на filMm за оборот катушки
+  const float fil = 1.75f;
+  assert(std::fabs(turnRadiusMm(fil, 0) - 94.0f) < 1e-3);
+  assert(std::fabs(turnRadiusMm(fil, 1) - 92.25f) < 1e-3);
+  assert(std::fabs(turnRadiusMm(fil, 10) - 76.5f) < 1e-3);
+  // витка не должно быть, если радиус ниже ступицы (29 мм)
+  assert(std::fabs(turnRadiusMm(fil, 34) - 34.5f) < 1e-3);
+  assert(std::fabs(turnRadiusMm(fil, 37) - 29.25f) < 1e-3);
+  assert(turnRadiusMm(fil, 38) == 0.0f);   // 94 - 66.5 = 27.5 <= 29
 
-  // Синхронность: за 10 оборотов ровно 10 шагов укладки
-  for (int i = 0; i < 3200 * 10; i++) t.onSpoolStep();
-  assert(t.pos == left + 735 * 10);
-  assert(t.layer == 0);
+  // окружность витка уменьшается с радиусом
+  float c0 = mmPerRev(0.0f, fil, 0);
+  float c10 = mmPerRev(0.0f, fil, 10);
+  assert(c0 > c10);
+  assert(std::fabs(c0 - 2.0f * 3.14159265f * 94.0f) < 1e-3);
 
-  // Каретка не выходит за щёки и честно считает слои
-  for (long i = 0; i < 3200L * 1000; i++) {
-    t.onSpoolStep();
-    assert(t.pos >= left && t.pos <= right);
-  }
-  long travelled = 1010L * 735;
-  assert(t.layer == (travelled - 1) / (right - left));
+  // ёмкость катушки ~14.5 м при 1.75 мм
+  float cap = maxMeters(1.75f);
+  assert(cap > 13.0f && cap < 16.0f);
 
-  assert(std::fabs(layerDiameter(100, 1.75f, 0) - 101.75f) < 1e-3);
-  assert(layerDiameter(100, 1.75f, 5) > layerDiameter(100, 1.75f, 4));
-  // 330 м PLA 1.75 — это около килограмма
+  // 330 м PLA 1.75 — около килограмма
   float g = gramsFor(330, 1.75f, 1.24f);
   assert(g > 970 && g < 1010);
 

@@ -1,38 +1,31 @@
 // Перемотчик филамента. Плата: Arduino Mega 2560.
-// Библиотеки LiquidCrystal и Servo входят в Arduino IDE.
+// Библиотеки LiquidCrystal входят в Arduino IDE.
 #include <Arduino.h>
 #include <EEPROM.h>
 #include <LiquidCrystal.h>
-#include <Servo.h>
 #include <util/atomic.h>
 #include "config.h"
 #include "winding.h"
 
 LiquidCrystal lcd(LCD_PINS);
-Servo servo;
 
 struct Settings {
   uint16_t magic;
-  int16_t value[9];  // см. enum Item
+  int16_t value[7];  // см. enum Item
 };
-enum Item : uint8_t { I_SPOOL, I_MATERIAL, I_DIAM, I_CORE, I_TARGET, I_SPEED, I_LEFT, I_RIGHT, I_CALIB, ITEM_COUNT };
+enum Item : uint8_t { I_MATERIAL, I_DIAM, I_TARGET, I_SPEED, I_CALIB, ITEM_COUNT };
 const uint16_t MAGIC = 0x4E31;
 Settings cfg;
 
-const char *const NAMES[] = {"Katushka", "Plastik", "Prutok*100", "Bochka mm", "Dlina m",
-                             "Skorost", "Nizh.shcheka", "Verh.shcheka", "Kalibr %"};
-const int16_t DEFAULTS[] = {0, 0, 175, 90, 0, 60, -27, 27, 100};
-const int16_t MINV[] = {0, 0, 150, 30, 0, RPM_MIN, -EDGE_MAX_MM, -EDGE_MAX_MM, 70};
-const int16_t MAXV[] = {2, 4, 300, 200, 2000, RPM_MAX, EDGE_MAX_MM, EDGE_MAX_MM, 130};
-// Готовые катушки: пластиковая (внутри 55 мм), картонная (62 мм), своя
-const char *const SPOOLS[] = {"PLAST", "KARTON", "SVOYA"};
-const int16_t SPOOL_HALF[] = {27, 31};
+const char *const NAMES[] = {"Material", "Prutok*100", "Dlina m", "Skorost", "Kalibr %"};
+const int16_t DEFAULTS[] = {0, 175, 0, 60, 100};
+const int16_t MINV[] = {0, 150, 0, RPM_MIN, 70};
+const int16_t MAXV[] = {4, 300, 2000, RPM_MAX, 130};
 const char *const MATERIALS[] = {"PLA", "PETG", "ABS", "TPU", "NYLON"};
 const float DENSITY[] = {1.24f, 1.27f, 1.04f, 1.21f, 1.14f};
 
-// ---------- Мотор и укладчик: прерывание 20 кГц ----------
+// ---------- Мотор: прерывание 20 кГц ----------
 const uint16_t TICK_HZ = 20000;
-volatile Traverse trv;               // положение укладчика в сотых долях мм от середины
 volatile uint16_t targetInc = 0, curInc = 0;
 volatile uint32_t stepCount = 0;
 
@@ -51,7 +44,6 @@ ISR(TIMER2_COMPB_vect) {
   if (phase >= before) return;
 
   digitalWrite(STEP_PIN, HIGH);
-  const_cast<Traverse &>(trv).onSpoolStep();
   stepCount++;
   digitalWrite(STEP_PIN, LOW);
 }
@@ -61,13 +53,6 @@ void motorEnable(bool on) { digitalWrite(EN_PIN, on ? LOW : HIGH); }
 void setSpeed(int16_t rpm) {
   uint16_t inc = (uint32_t)rpm * STEPS_PER_REV * 65536ULL / 60 / TICK_HZ;
   ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { targetInc = inc; }
-}
-
-// pos - в сотых долях мм от центра
-void guideTo(int32_t pos) {
-  float s = constrain(pos / 100.0f / ARM_MM, -0.95f, 0.95f);
-  float us = asin(s) * 57.2958f * SERVO_US_PER_DEG;
-  servo.writeMicroseconds(SERVO_CENTER_US + (int)(SERVO_INVERT ? -us : us));
 }
 
 // ---------- Клавиатура ----------
@@ -157,8 +142,7 @@ void show(const char *a, const char *b, const char *c = "", const char *d = "") 
 }
 
 void valueText(uint8_t i, int16_t v, char *out, size_t n) {
-  if (i == I_SPOOL) snprintf(out, n, "%s", SPOOLS[v]);
-  else if (i == I_MATERIAL) snprintf(out, n, "%s", MATERIALS[v]);
+  if (i == I_MATERIAL) snprintf(out, n, "%s", MATERIALS[v]);
   else snprintf(out, n, "%d", v);
 }
 
@@ -186,9 +170,9 @@ void draw() {
     dtostrf(meters, 1, 1, m);
     snprintf(l1, sizeof(l1), "Dlina %s m", m);
     int grams = (int)gramsFor(meters, cfg.value[I_DIAM] / 100.0f, DENSITY[cfg.value[I_MATERIAL]]);
-    uint16_t layer;
-    ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { layer = trv.layer; }
-    snprintf(l2, sizeof(l2), "Ves %dg  sloi %u", grams, layer + 1);
+    uint16_t turn;
+    ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { turn = stepCount / STEPS_PER_REV; }
+    snprintf(l2, sizeof(l2), "Ves %dg  tur %u", grams, turn);
     snprintf(l3, sizeof(l3), "%d ob/min", cfg.value[I_SPEED]);
     show(state == PAUSED ? "PAUZA   dolgo-STOP" : state == DONE ? doneText : "NAMOTKA", l1, l2, l3);
   }
@@ -205,27 +189,19 @@ bool filamentPresent() {
 
 void updateLength() {
   uint32_t steps;
-  uint16_t layer;
-  ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { steps = stepCount; layer = trv.layer; }
+  ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { steps = stepCount; }
+  uint16_t turn = steps / STEPS_PER_REV;
   meters += (float)(steps - counted) / STEPS_PER_REV
-            * mmPerRev(cfg.value[I_CORE], cfg.value[I_DIAM] / 100.0f, layer) / 1000.0f
+            * mmPerRev(0.0f, cfg.value[I_DIAM] / 100.0f, turn) / 1000.0f
             * cfg.value[I_CALIB] / 100.0f;
   counted = steps;
 }
 
 void startWinding() {
-  int32_t left = cfg.value[I_LEFT] * 100L, right = cfg.value[I_RIGHT] * 100L;
-  if (right - left < 500) { show("Oshibka:", "proverit shcheki"); beep(3); delay(1500); return; }
   if (USE_FILAMENT_SENSOR && digitalRead(FILAMENT_PIN) != FILAMENT_PRESENT) { show("Oshibka:", "net prutka"); beep(3); delay(1500); return; }
-  uint32_t pitch = (uint32_t)(cfg.value[I_DIAM] * PITCH_FACTOR + 0.5f);  // сотые мм
-  ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
-    const_cast<Traverse &>(trv).begin(left, right, pitch, STEPS_PER_REV);
-    stepCount = 0;
-  }
+  ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { stepCount = 0; }
   counted = 0;
   meters = 0;
-  guideTo(left);
-  delay(600);  // даём серве доехать
   digitalWrite(DIR_PIN, MOTOR_DIR_INVERT ? LOW : HIGH);
   motorEnable(true);
   state = WINDING;
@@ -253,12 +229,6 @@ void stopMotor(State next, const char *text, bool hard = false) {
 
 void changeValue(uint8_t i, int32_t v) {
   cfg.value[i] = constrain(v, (int32_t)MINV[i], (int32_t)MAXV[i]);
-  if (i == I_SPOOL && cfg.value[i] < 2) {
-    cfg.value[I_LEFT] = -SPOOL_HALF[cfg.value[i]];
-    cfg.value[I_RIGHT] = SPOOL_HALF[cfg.value[i]];
-  }
-  if (i == I_LEFT || i == I_RIGHT) cfg.value[I_SPOOL] = 2;
-  if (i == I_LEFT || i == I_RIGHT) guideTo(cfg.value[i] * 100L);
 }
 
 void handleKey(char k) {
@@ -273,7 +243,6 @@ void handleKey(char k) {
           state = EDIT;
           typed = 0;
           hasTyped = negative = false;
-          if (menu == I_LEFT || menu == I_RIGHT) guideTo(cfg.value[menu] * 100L);
         }
       }
       break;
@@ -327,11 +296,9 @@ void setup() {
 
   lcd.begin(20, 4);
   pinMode(JOY_SW_PIN, INPUT_PULLUP);
-  servo.attach(SERVO_PIN);
-  guideTo(0);
   light(0, 0, 1);
 
-  noInterrupts();  // Timer2: CTC, 20 кГц (Servo на Mega использует Timer5)
+  noInterrupts();  // Timer2: CTC, 20 кГц
   TCCR2A = _BV(WGM21) | _BV(WGM22);
   TCCR2B = _BV(CS21);
   OCR2B = F_CPU / 8 / TICK_HZ - 1;
@@ -351,7 +318,7 @@ void loop() {
   if (y) { handleKey(y > 0 ? 'A' : 'B'); draw(); }
   // Влево/вправо при изменении числа - шаг 10
   int8_t x = joyAxis(JOY_X_PIN, JOY_INVERT_X, heldX, nextX);
-  if (x && state == EDIT && menu != I_MATERIAL && menu != I_SPOOL) {
+  if (x && state == EDIT && menu != I_MATERIAL) {
     changeValue(menu, cfg.value[menu] + x * 10);
     hasTyped = negative = false;
     typed = 0;
@@ -363,14 +330,12 @@ void loop() {
   if (state != WINDING) return;
   updateLength();
 
-  static uint32_t lastServo = 0, lastDraw = 0;
-  if (millis() - lastServo >= 20) {
-    lastServo = millis();
-    int32_t pos;
-    ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { pos = trv.pos; }
-    guideTo(pos);
-  }
+  static uint32_t lastDraw = 0;
+  float cap = maxMeters(cfg.value[I_DIAM] / 100.0f);
+  float goal = cfg.value[I_TARGET] ? (float)cfg.value[I_TARGET] : 0.0f;
+  if (goal > cap) goal = cap;
   if (!filamentPresent()) { stopMotor(DONE, "KONEC", true); draw(); }
-  else if (cfg.value[I_TARGET] && meters >= cfg.value[I_TARGET]) { stopMotor(DONE, "GOTOVO"); draw(); }
+  else if (goal > 0.0f && meters >= goal) { stopMotor(DONE, "GOTOVO"); draw(); }
+  else if (meters >= cap) { stopMotor(DONE, "POLY"); draw(); }
   else if (millis() - lastDraw >= 500) { lastDraw = millis(); draw(); }
 }

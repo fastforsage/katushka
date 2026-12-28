@@ -1,59 +1,48 @@
-// Математика намотки без зависимостей от Arduino (тестируется на ПК).
+// Математика намотки на плоской катушке (Ø200 плашмя на деке, без колодцев).
+// Нить лежит спиралью на лице диска: каждый оборот катушки = один виток,
+// радиус витка уменьшается на filMm за оборот, начиная от внешней кромки.
 #pragma once
 #include <stdint.h>
 
-// Укладчик жёстко синхронизирован с катушкой: на каждый микрошаг катушки
-// решаем, нужен ли шаг каретки (алгоритм Брезенхема). Поэтому шаг укладки
-// не зависит от скорости и разгона.
-struct Traverse {
-  int32_t pos;       // положение каретки, шаги от концевика
-  int32_t left;      // левая щека катушки
-  int32_t right;     // правая щека катушки
-  int8_t dir;        // +1 к правой, -1 к левой
-  uint16_t layer;    // номер слоя с нуля
-  uint32_t acc;
-  uint32_t perRev;   // шагов каретки на оборот катушки (< spoolSteps)
-  uint32_t spoolSteps;
+// Геометрия плоской катушки (см. models/nagra.scad):
+//  disc Ø200, hub Ø58 (hub radius 29), rim outer radius 100 (disc edge),
+//  кольцевая зона намотки от R=29 (ступица) до R=94 (отступ от края диска).
+inline float spoolHubRadiusMm()  { return 29.0f; }   // ступица Ø58
+inline float spoolRimRadiusMm()  { return 94.0f; }    // виток стартует отсюда
 
-  void begin(int32_t l, int32_t r, uint32_t stepsPerRevTrv, uint32_t stepsPerRevSpool) {
-    left = l;
-    right = r;
-    pos = l;
-    dir = 1;
-    layer = 0;
-    acc = 0;
-    perRev = stepsPerRevTrv;
-    spoolSteps = stepsPerRevSpool;
-  }
-
-  // Вызывать на каждый шаг катушки. Возвращает -1, 0 или +1.
-  inline int8_t onSpoolStep() {
-    acc += perRev;
-    if (acc < spoolSteps) return 0;
-    acc -= spoolSteps;
-    if (dir > 0 && pos >= right) {
-      dir = -1;
-      layer++;
-    } else if (dir < 0 && pos <= left) {
-      dir = 1;
-      layer++;
-    }
-    pos += dir;
-    return dir;
-  }
-};
-
-// Диаметр по оси прутка на слое layer. 0.9 — слои чуть проседают в канавки.
-inline float layerDiameter(float coreMm, float filMm, uint16_t layer) {
-  return coreMm + filMm + layer * 2.0f * filMm * 0.9f;
+// Радиус витка после `turn` оборотов (уменьш. на filMm за виток).
+// Если виток ушел под ступицу (r <= hub), вернёт 0.
+inline float turnRadiusMm(float filMm, uint16_t turn) {
+  float r = spoolRimRadiusMm() - filMm * (float)turn;
+  if (r <= spoolHubRadiusMm()) return 0.0f;
+  return r;
 }
 
-inline float mmPerRev(float coreMm, float filMm, uint16_t layer) {
-  return 3.14159265f * layerDiameter(coreMm, filMm, layer);
+// Окружность витка в `turn`-м витке (0, если витки нет).
+inline float mmPerRev(float rim, float filMm, uint16_t turn) {
+  float r = turnRadiusMm(filMm, turn);
+  if (r <= 0.0f) return 0.0f;
+  (void)rim;
+  return 2.0f * 3.14159265f * r;
 }
 
-// density в г/см3
+// Максимальная длина намотки (до ступицы).
+inline float maxMeters(float filMm) {
+  float rim = spoolRimRadiusMm(), hub = spoolHubRadiusMm();
+  if (filMm <= 0.0f || rim <= hub) return 0.0f;
+  float w = rim - hub;              // ширина кольца зоны намотки
+  int turns = (int)(w / filMm);     // количество витков
+  float sum = 0.0f;
+  for (int t = 0; t < turns; t++) {
+    float r = rim - filMm * t;
+    if (r <= hub) break;
+    sum += 2.0f * 3.14159265f * r;
+  }
+  return sum / 1000.0f;
+}
+
+// Объёмная масса прутка на метр (density в г/см3).
 inline float gramsFor(float meters, float filMm, float density) {
   float r = filMm / 2.0f;
-  return meters * 3.14159265f * r * r * density; // м * мм2 * г/см3 = г
+  return meters * 3.14159265f * r * r * density;
 }
